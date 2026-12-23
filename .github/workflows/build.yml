@@ -19,6 +19,17 @@ jobs:
         with:
           submodules: recursive
 
+      # UnityPy keeps its .tpk data in Git LFS; without this only a small pointer file is packaged
+      - name: Fetch UnityPy LFS resources
+        run: |
+          cd third_party/UnityPy
+          git lfs install --local
+          git lfs pull --include="UnityPy/resources/*"
+          if [ "$(head -c 4 UnityPy/resources/lzma.tpk)" != "TPK*" ]; then
+            echo "::error::lzma.tpk is still not a real TPK file"
+            exit 1
+          fi
+
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
